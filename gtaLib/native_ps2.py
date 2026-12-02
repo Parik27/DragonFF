@@ -512,12 +512,12 @@ class NativePS2Texture(TextureNative):
         ) = unpack_from("<IHH", self.data, self._read(8))
 
         str_chunk = self._read_chunk()
-        self.name = self._read_raw(str_chunk.size)
-        self.name = self.name.decode("utf-8").replace('\0', '')
+        raw_name = self._read_raw(str_chunk.size)
+        self.name = raw_name.split(b'\x00', 1)[0].decode("utf-8", errors="ignore")
 
         str_chunk = self._read_chunk()
-        self.mask = self._read_raw(str_chunk.size)
-        self.mask = self.mask.decode("utf-8").replace('\0', '')
+        raw_mask = self._read_raw(str_chunk.size)
+        self.mask = raw_mask.split(b'\x00', 1)[0].decode("utf-8", errors="ignore")
 
         native_chunk = self._read_chunk()
         raster_chunk = self._read_chunk()
