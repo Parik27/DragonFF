@@ -170,14 +170,17 @@ class dff_importer:
             if 'extra_vert_color' in geom.extensions:
                 extra_vertex_color = bm.loops.layers.color.new()
 
-            if (dff_importer.use_mat_split or not geom.triangles) and 'mat_split' in geom.extensions:
-                faces = sorted(geom.extensions['mat_split'])
-            else:
-                faces = sorted(geom.triangles)
-
             has_normals = geom.has_normals
             use_face_loops = geom.native_platform_type == dff.NativePlatformType.GC
             use_custom_normals = has_normals and self.import_normals
+
+            if (dff_importer.use_mat_split or not geom.triangles) and 'mat_split' in geom.extensions:
+                faces = sorted(geom.extensions['mat_split'])
+            elif use_face_loops:
+                face_order = sorted(range(len(geom.triangles)), key=geom.triangles.__getitem__)
+                faces = [geom.triangles[i] for i in face_order]
+            else:
+                faces = sorted(geom.triangles)
 
             last_face_index = len(faces) - 1
             skipped_double_faces_num = 0
@@ -234,7 +237,7 @@ class dff_importer:
                     face.material_index = mat_indices[f.material]
 
                 if use_face_loops:
-                    vert_index = fi * 3
+                    vert_index = face_order[fi] * 3
                     vert_indices = (vert_index, vert_index + 1, vert_index + 2)
 
                 # Setting UV coordinates
